@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public class NeoForgeCompassBindings {
 
     public NeoForgeCompassBindings(ModContainer container) {
-        container.registerConfig(ModConfig.Type.LOCAL, CompassBindingsConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, CompassBindingsConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> CompassBindings.onServerTick(event.getServer()));
         // Lowest priority so a death another mod cancels (a revive, say) doesn't count.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> CompassBindings.onLivingDeath(event.getEntity()));

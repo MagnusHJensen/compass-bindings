@@ -20,7 +20,7 @@ The binding is stored on the compass itself (`minecraft:custom_data`, or NBT on 
 
 ## Config
 
-A TOML file in the `config/` folder, loaded with the game, using NeoForge's config system ([Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) on Fabric). It's `compassbindings-common.toml`, or `compassbindings-local.toml` on NeoForge 26.3 and later. It's never synced to clients.
+A TOML file in the `config/` folder, loaded with the game, using NeoForge's config system ([Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) on Fabric). It's `compassbindings-common.toml`, (`compassbindings-local.toml` on NeoForge 26.3 and later). It's never synced to clients.
 
 | Option | Default | |
 |---|---|---|

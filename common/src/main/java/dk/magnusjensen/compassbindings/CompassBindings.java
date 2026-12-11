@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -22,7 +21,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -100,7 +99,7 @@ public final class CompassBindings {
             return false;
         }
 
-        BlockPos head = state.getValue(AbstractBedBlock.PART) == BedPart.HEAD ? pos : pos.relative(AbstractBedBlock.getConnectedDirection(state));
+        BlockPos head = state.getValue(BedBlock.PART) == BedPart.HEAD ? pos : pos.relative(BedBlock.getConnectedDirection(state));
         GlobalPos bed = GlobalPos.of(level.dimension(), head);
         bind(player, hand, Binding.bed(bed), state.getBlock().getName(), bed);
         return true;
@@ -161,7 +160,7 @@ public final class CompassBindings {
         BoundCompass.setTarget(bound, Optional.of(targetPos));
         if (!inPlace) {
             stack.consume(1, player);
-            player.getInventory().placeItemBackInInventory(bound, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(bound);
         }
 
         player.level().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -241,7 +240,7 @@ public final class CompassBindings {
     }
 
     private static boolean isBed(BlockState state) {
-        return state.getBlock() instanceof AbstractBedBlock;
+        return state.getBlock() instanceof BedBlock;
     }
 
     private static @Nullable UUID ownerOf(OwnableEntity ownable) {
