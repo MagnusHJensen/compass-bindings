@@ -1,0 +1,96 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+
+    id "com.modrinth.minotaur" version "2.+"
+    id "io.github.CDAGaming.cursegradle" version "1.6.1"
+}
+
+neoForge {
+    version = neoforge_version
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            gameDirectory = this.mkdir(this.file('runs/client'))
+        }
+        data {
+            clientData()
+            gameDirectory = this.mkdir(this.file('runs/data'))
+            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+            this.file('runs/server').createParentDirectories()
+            gameDirectory = this.mkdir(this.file('runs/server'))
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'neoforge')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName, it.getTaskName(null, 'jarJar')].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'neoforge')
+            }
+        }
+    }
+}
+
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = modrinth_id // Required, set in gradle.properties once the Modrinth project exists
+    versionName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
+    versionNumber = "${version}-${minecraft_version}-neoforge"
+    versionType = "release"
+    uploadFile = jar
+    gameVersions = ["26.3"]
+    loaders = ["neoforge"]
+    changelog = rootProject.file("CHANGELOG.md").text
+}
+
+// CurseGradle refuses to configure without a project id, so this is skipped until curseforge_id is set.
+if (!curseforge_id.isBlank()) {
+    curseforge {
+        project {
+            apiKey = System.getenv("CURSEFORGE_TOKEN")
+
+            id = curseforge_id
+            releaseType = "release"
+
+            changelog = rootProject.file("CHANGELOG.md").text
+            changelogType = "markdown"
+            gameVersionStrings = ["26.3"] + ["NeoForge", "Server", "Client"]
+            mainArtifact(jar) {
+                it.displayName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
+            }
+        }
+    }
+}

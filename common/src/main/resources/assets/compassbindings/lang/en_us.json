@@ -1,0 +1,7 @@
+{
+  "item.compassbindings.bound_compass": "Compass: %s",
+  "message.compassbindings.bound": "The compass now points to %s",
+  "message.compassbindings.unbound": "The compass no longer points to %s",
+  "message.compassbindings.not_teammate": "You can only bind a compass to players on your team",
+  "message.compassbindings.not_owner": "You can only bind a compass to your own pets"
+}
