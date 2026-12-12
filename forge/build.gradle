@@ -1,27 +1,25 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 
     id "com.modrinth.minotaur" version "2.+"
     id "io.github.CDAGaming.cursegradle" version "1.6.1"
 }
 
-neoForge {
-    version = neoforge_version
-    // Automatically enable neoforge AccessTransformers if the file exists
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    validateAccessTransformers = true
+
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformers.from(at.absolutePath)
+        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
     }
     parchment {
         minecraftVersion = parchment_minecraft
         mappingsVersion = parchment_version
     }
     runs {
-        configureEach {
-            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
-        }
         client {
             client()
             gameDirectory = project.file('runs/client')
@@ -29,17 +27,14 @@ neoForge {
         data {
             data()
             gameDirectory = project.file('runs/data')
-
-            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-
         }
         server {
             server()
             gameDirectory = project.file('runs/server')
         }
     }
+
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
@@ -47,17 +42,25 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+dependencies {
+    compileOnly project(":common")
+}
+
+jar {
+    finalizedBy('reobfJar')
+}
 
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinth_id // Required, set in gradle.properties once the Modrinth project exists
-    versionName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
-    versionNumber = "${version}-${minecraft_version}-neoforge"
+    versionName = "${mod_name} (Forge) - v${version} - ${minecraft_version}"
+    versionNumber = "${version}-${minecraft_version}-forge"
     versionType = "release"
-    uploadFile = jar
-    gameVersions = ["1.21.1"]
-    loaders = ["neoforge"]
+    uploadFile = reobfJar
+    gameVersions = ["1.20.1"]
+    loaders = ["forge"]
     changelog = rootProject.file("CHANGELOG.md").text
 }
 
@@ -72,9 +75,9 @@ if (!curseforge_id.isBlank()) {
 
             changelog = rootProject.file("CHANGELOG.md").text
             changelogType = "markdown"
-            gameVersionStrings = ["1.21.1"] + ["NeoForge", "Server", "Client"]
-            mainArtifact(jar) {
-                it.displayName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
+            gameVersionStrings = ["1.20.1"] + ["Forge", "Server", "Client"]
+            mainArtifact(reobfJar) {
+                it.displayName = "${mod_name} (Forge) - v${version} - ${minecraft_version}"
             }
         }
     }

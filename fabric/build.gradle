@@ -14,12 +14,13 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+    implementation project(":common")
 }
 
 loom {
-    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
-    if (aw.exists()) {
-        accessWidenerPath.set(aw)
+    if (project(":common").file("src/main/resources/${mod_id}.accesswidener").exists()) {
+        accessWidenerPath.set(project(":common").file("src/main/resources/${mod_id}.accesswidener"))
     }
     mixin {
         defaultRefmapName.set("${mod_id}.refmap.json")
@@ -27,18 +28,19 @@ loom {
     runs {
         client {
             client()
-            setConfigName('Fabric Client')
+            setConfigName("Fabric Client")
             ideConfigGenerated(true)
             runDir('runs/client')
         }
         server {
             server()
-            setConfigName('Fabric Server')
+            setConfigName("Fabric Server")
             ideConfigGenerated(true)
             runDir('runs/server')
         }
     }
 }
+
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinth_id // Required, set in gradle.properties once the Modrinth project exists
@@ -46,7 +48,7 @@ modrinth {
     versionNumber = "${version}-${minecraft_version}-fabric"
     versionType = "release"
     uploadFile = remapJar
-    gameVersions = ["1.21.1"]
+    gameVersions = ["1.20.1"]
     loaders = ["fabric"]
     changelog = rootProject.file("CHANGELOG.md").text
     dependencies {
@@ -66,7 +68,7 @@ if (!curseforge_id.isBlank()) {
 
             changelog = rootProject.file("CHANGELOG.md").text
             changelogType = "markdown"
-            gameVersionStrings = ["1.21.1"] + ["Fabric", "Server", "Client"]
+            gameVersionStrings = ["1.20.1"] + ["Fabric", "Server", "Client"]
             mainArtifact(remapJar) {
                 it.displayName = "${mod_name} (Fabric) - v${version} - ${minecraft_version}"
             }

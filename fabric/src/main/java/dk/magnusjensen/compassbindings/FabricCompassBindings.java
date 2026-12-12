@@ -1,7 +1,7 @@
 package dk.magnusjensen.compassbindings;
 
 import dk.magnusjensen.compassbindings.config.CompassBindingsConfig;
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -9,13 +9,13 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.neoforged.fml.config.ModConfig;
+import net.minecraftforge.fml.config.ModConfig;
 
 public class FabricCompassBindings implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        NeoForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CompassBindingsConfig.SPEC);
+        ForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CompassBindingsConfig.SPEC);
         ServerTickEvents.END_SERVER_TICK.register(CompassBindings::onServerTick);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> CompassBindings.onLivingDeath(entity));
 

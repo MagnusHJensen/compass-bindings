@@ -1,23 +1,23 @@
 package dk.magnusjensen.compassbindings.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
 /**
  * Stored in config/, and never synced to clients, since they don't need the mod.
- * Registered natively on NeoForge, and through Forge Config API Port on Fabric.
+ * Registered natively on Forge, and through Forge Config API Port on Fabric.
  */
 public final class CompassBindingsConfig {
     public static final CompassBindingsConfig CONFIG;
-    public static final ModConfigSpec SPEC;
+    public static final ForgeConfigSpec SPEC;
 
-    public final ModConfigSpec.BooleanValue allowPets;
-    public final ModConfigSpec.BooleanValue allowBeds;
-    public final ModConfigSpec.BooleanValue allowPlayers;
-    public final ModConfigSpec.BooleanValue allowAnyPlayer;
-    public final ModConfigSpec.IntValue updateIntervalTicks;
+    public final ForgeConfigSpec.BooleanValue allowPets;
+    public final ForgeConfigSpec.BooleanValue allowBeds;
+    public final ForgeConfigSpec.BooleanValue allowPlayers;
+    public final ForgeConfigSpec.BooleanValue allowAnyPlayer;
+    public final ForgeConfigSpec.IntValue updateIntervalTicks;
 
-    private CompassBindingsConfig(ModConfigSpec.Builder builder) {
+    private CompassBindingsConfig(ForgeConfigSpec.Builder builder) {
         allowPets = builder
             .comment("Shift-right-clicking a tamed pet you own binds a compass to it.")
             .define("allowPets", true);
@@ -37,7 +37,7 @@ public final class CompassBindingsConfig {
     }
 
     static {
-        Pair<CompassBindingsConfig, ModConfigSpec> pair = new ModConfigSpec.Builder().configure(CompassBindingsConfig::new);
+        Pair<CompassBindingsConfig, ForgeConfigSpec> pair = new ForgeConfigSpec.Builder().configure(CompassBindingsConfig::new);
         CONFIG = pair.getLeft();
         SPEC = pair.getRight();
     }

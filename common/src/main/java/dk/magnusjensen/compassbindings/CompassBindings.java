@@ -153,12 +153,14 @@ public final class CompassBindings {
         }
 
         // Same rules as a lodestone: a single compass is bound in place, otherwise one is split off the stack.
-        boolean inPlace = !player.hasInfiniteMaterials() && stack.getCount() == 1;
+        boolean inPlace = !player.getAbilities().instabuild && stack.getCount() == 1;
         ItemStack bound = inPlace ? stack : stack.copyWithCount(1);
         BoundCompass.bind(bound, binding, name);
         BoundCompass.setTarget(bound, Optional.of(targetPos));
         if (!inPlace) {
-            stack.consume(1, player);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
             player.getInventory().placeItemBackInInventory(bound);
         }
 
