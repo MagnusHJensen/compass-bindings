@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -53,7 +52,7 @@ public final class CompassBindings {
                 return false;
             }
             if (!canTrack(player, targetPlayer)) {
-                player.sendOverlayMessage(message("not_teammate", "You can only bind a compass to players on your team").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(message("not_teammate", "You can only bind a compass to players on your team").withStyle(ChatFormatting.RED), true);
                 return true;
             }
             bind(player, hand, Binding.player(targetPlayer.getUUID()), targetPlayer.getName(), positionOf(targetPlayer));
@@ -66,7 +65,7 @@ public final class CompassBindings {
                 return false;
             }
             if (!owner.equals(player.getUUID())) {
-                player.sendOverlayMessage(message("not_owner", "You can only bind a compass to your own pets").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(message("not_owner", "You can only bind a compass to your own pets").withStyle(ChatFormatting.RED), true);
                 return true;
             }
             bind(player, hand, Binding.pet(target.getUUID()), target.getName(), positionOf(target));
@@ -85,7 +84,7 @@ public final class CompassBindings {
             return false;
         }
 
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockState state = level.getBlockState(pos);
         if (state.is(Blocks.LODESTONE)) {
             // Let vanilla turn it into a plain lodestone compass, without our binding fighting over the needle.
@@ -149,7 +148,7 @@ public final class CompassBindings {
 
         if (binding.equals(BoundCompass.get(stack))) {
             BoundCompass.clear(stack);
-            player.sendOverlayMessage(message("unbound", "The compass no longer points to %s", name));
+            player.displayClientMessage(message("unbound", "The compass no longer points to %s", name), true);
             return;
         }
 
@@ -164,7 +163,7 @@ public final class CompassBindings {
         }
 
         player.level().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.sendOverlayMessage(message("bound", "The compass now points to %s", name));
+        player.displayClientMessage(message("bound", "The compass now points to %s", name), true);
     }
 
     private static Optional<GlobalPos> locate(MinecraftServer server, ServerPlayer holder, Binding binding, Optional<GlobalPos> current) {
@@ -244,8 +243,7 @@ public final class CompassBindings {
     }
 
     private static @Nullable UUID ownerOf(OwnableEntity ownable) {
-        EntityReference<LivingEntity> owner = ownable.getOwnerReference();
-        return owner == null ? null : owner.getUUID();
+        return ownable.getOwnerUUID();
     }
 
     private static @Nullable Entity findEntity(MinecraftServer server, UUID uuid) {

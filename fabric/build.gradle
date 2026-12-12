@@ -1,21 +1,28 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.fabricmc.fabric-loom'
+    id 'net.fabricmc.fabric-loom-remap'
 
     id "com.modrinth.minotaur" version "2.+"
     id "io.github.CDAGaming.cursegradle" version "1.6.1"
 }
 dependencies {
-    minecraft("com.mojang:minecraft:${minecraft_version}")
-    implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}")
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
 }
 
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
+    }
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {
@@ -32,35 +39,14 @@ loom {
         }
     }
 }
-
-// Implement mcgradleconventions loader attribute
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
-        }
-    }
-}
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'fabric')
-            }
-        }
-    }
-}
-
-
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinth_id // Required, set in gradle.properties once the Modrinth project exists
     versionName = "${mod_name} (Fabric) - v${version} - ${minecraft_version}"
     versionNumber = "${version}-${minecraft_version}-fabric"
     versionType = "release"
-    uploadFile = jar
-    gameVersions = ["26.1.2"]
+    uploadFile = remapJar
+    gameVersions = ["1.21.1"]
     loaders = ["fabric"]
     changelog = rootProject.file("CHANGELOG.md").text
     dependencies {
@@ -80,8 +66,8 @@ if (!curseforge_id.isBlank()) {
 
             changelog = rootProject.file("CHANGELOG.md").text
             changelogType = "markdown"
-            gameVersionStrings = ["26.1.2"] + ["Fabric", "Server", "Client"]
-            mainArtifact(jar) {
+            gameVersionStrings = ["1.21.1"] + ["Fabric", "Server", "Client"]
+            mainArtifact(remapJar) {
                 it.displayName = "${mod_name} (Fabric) - v${version} - ${minecraft_version}"
             }
             relations {

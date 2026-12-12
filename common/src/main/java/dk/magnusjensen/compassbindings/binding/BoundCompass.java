@@ -2,9 +2,10 @@ package dk.magnusjensen.compassbindings.binding;
 
 import dk.magnusjensen.compassbindings.Constants;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
@@ -37,17 +38,18 @@ public final class BoundCompass {
         if (data == null) {
             return null;
         }
-        Optional<CompoundTag> tag = data.copyTag().getCompound(TAG);
-        if (tag.isEmpty()) {
+        CompoundTag root = data.copyTag();
+        if (!root.contains(TAG, Tag.TAG_COMPOUND)) {
             return null;
         }
-        Binding.Type type = Binding.Type.bySerializedName(tag.get().getStringOr("type", ""));
+        CompoundTag tag = root.getCompound(TAG);
+        Binding.Type type = Binding.Type.bySerializedName(tag.getString("type"));
         if (type == null) {
             return null;
         }
         return switch (type) {
-            case PET, PLAYER -> tag.get().read("entity", UUIDUtil.CODEC).map(uuid -> new Binding(type, uuid, null)).orElse(null);
-            case BED -> tag.get().read("bed", GlobalPos.CODEC).map(Binding::bed).orElse(null);
+            case PET, PLAYER -> tag.hasUUID("entity") ? new Binding(type, tag.getUUID("entity"), null) : null;
+            case BED -> GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get("bed")).result().map(Binding::bed).orElse(null);
         };
     }
 
@@ -56,10 +58,10 @@ public final class BoundCompass {
             CompoundTag tag = new CompoundTag();
             tag.putString("type", binding.type().serializedName());
             if (binding.entity() != null) {
-                tag.store("entity", UUIDUtil.CODEC, binding.entity());
+                tag.putUUID("entity", binding.entity());
             }
             if (binding.bed() != null) {
-                tag.store("bed", GlobalPos.CODEC, binding.bed());
+                GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, binding.bed()).result().ifPresent(bed -> tag.put("bed", bed));
             }
             root.put(TAG, tag);
         });

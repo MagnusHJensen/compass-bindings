@@ -1,7 +1,7 @@
 package dk.magnusjensen.compassbindings;
 
 import dk.magnusjensen.compassbindings.config.CompassBindingsConfig;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -15,12 +15,14 @@ public class FabricCompassBindings implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CompassBindingsConfig.SPEC);
+        NeoForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CompassBindingsConfig.SPEC);
         ServerTickEvents.END_SERVER_TICK.register(CompassBindings::onServerTick);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> CompassBindings.onLivingDeath(entity));
 
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            if (!(player instanceof ServerPlayer serverPlayer)) {
+            // Called once with a hit result (interact at) and once without (interact) for the same click.
+            // Only handle the second, or the binding would toggle twice.
+            if (hitResult != null || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.PASS;
             }
             return CompassBindings.onUseEntity(serverPlayer, hand, entity) ? InteractionResult.SUCCESS : InteractionResult.PASS;
