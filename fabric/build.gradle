@@ -83,10 +83,11 @@ if (!curseforge_id.isBlank()) {
             gameVersionStrings = ["26.2"] + ["Fabric", "Server", "Client"]
             mainArtifact(jar) {
                 it.displayName = "${mod_name} (Fabric) - v${version} - ${minecraft_version}"
-            }
-            relations {
-                requiredDependency "fabric-api"
-                requiredDependency "forge-config-api-port-fabric"
+
+                relations {
+                    it.requiredDependency 'fabric-api'
+                    it.requiredDependency 'forge-config-api-port-fabric'
+                }
             }
         }
     }
