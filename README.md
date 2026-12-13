@@ -29,7 +29,7 @@ Server-side only: players don't need the mod installed.
 
 Join my [Discord](https://discord.gg/PHu8k32M3q) for support and updates!
 - [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/compass-bindings)
-- [Modrinth page](https://modrinth.com/mod/compass-bindings)
+- [Modrinth page](https://modrinth.com/project/compass-bindings)
 
 ## Thanks to
 
