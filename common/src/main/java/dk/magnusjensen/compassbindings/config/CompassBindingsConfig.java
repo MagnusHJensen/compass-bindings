@@ -3,10 +3,6 @@ package dk.magnusjensen.compassbindings.config;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
-/**
- * Stored in config/, and never synced to clients, since they don't need the mod.
- * Registered natively on NeoForge, and through Forge Config API Port on Fabric.
- */
 public final class CompassBindingsConfig {
     public static final CompassBindingsConfig CONFIG;
     public static final ModConfigSpec SPEC;
