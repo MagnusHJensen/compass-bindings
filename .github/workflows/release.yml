@@ -1,4 +1,5 @@
 name: Release
+run-name: Release ${{ github.ref_name }}
 
 # Runs when a tag is pushed, e.g. 1.0.0-26.3. Tag the branch of the Minecraft version being released.
 on:
@@ -8,6 +9,7 @@ on:
 
 jobs:
   release:
+    name: Release ${{ github.ref_name }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
