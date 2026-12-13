@@ -6,6 +6,15 @@ on:
   push:
     tags:
       - '*'
+  # For retrying one platform after the other already published.
+  workflow_dispatch:
+    inputs:
+      modrinth:
+        type: boolean
+        default: true
+      curseforge:
+        type: boolean
+        default: true
 
 jobs:
   release:
@@ -21,7 +30,7 @@ jobs:
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
 
       - name: Setup Gradle
@@ -31,14 +40,17 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
+        id: build
         run: ./gradlew build
 
       - name: Publish to Modrinth
+        if: github.event_name == 'push' || inputs.modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: ./gradlew modrinth
 
       - name: Publish to CurseForge
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (github.event_name == 'push' || inputs.curseforge) }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: ./gradlew curseforge
