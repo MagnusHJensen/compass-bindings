@@ -72,7 +72,7 @@ if (!curseforge_id.isBlank()) {
 
                 relations {
                     it.requiredDependency 'fabric-api'
-                    it.requiredDependency 'forge-config-api-port-fabric'
+                    it.requiredDependency 'forge-config-api-port'
                 }
             }
         }
