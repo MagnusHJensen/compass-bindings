@@ -3,10 +3,6 @@ package dk.magnusjensen.compassbindings.config;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
-/**
- * Stored in config/, and never synced to clients, since they don't need the mod.
- * Registered natively on Forge, and through Forge Config API Port on Fabric.
- */
 public final class CompassBindingsConfig {
     public static final CompassBindingsConfig CONFIG;
     public static final ForgeConfigSpec SPEC;

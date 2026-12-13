@@ -17,14 +17,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Reads and writes a binding on a compass stack.
- * <p>
  * The binding lives in the stack's NBT under {@value #TAG}. Where the needle points uses the vanilla lodestone tags
  * with {@code LodestoneTracked} set to false, so vanilla clients draw it without the mod and vanilla never clears it
  * for lacking a lodestone.
  */
 public final class BoundCompass {
-    public static final String NAME_KEY = "item." + Constants.MOD_ID + ".bound_compass";
+    private static final String NAME_KEY = "item." + Constants.MOD_ID + ".bound_compass";
     private static final String TAG = Constants.MOD_ID;
     private static final String LODESTONE_POS = "LodestonePos";
     private static final String LODESTONE_DIMENSION = "LodestoneDimension";
