@@ -16,14 +16,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Reads and writes a binding on a compass stack.
- * <p>
  * The binding lives in the {@code minecraft:custom_data} component. Where the needle points is a vanilla
  * {@code minecraft:lodestone_tracker} with {@code tracked} set to false, so vanilla clients draw it without the mod
  * and vanilla never clears it for lacking a lodestone.
  */
 public final class BoundCompass {
-    public static final String NAME_KEY = "item." + Constants.MOD_ID + ".bound_compass";
+    private static final String NAME_KEY = "item." + Constants.MOD_ID + ".bound_compass";
     private static final String TAG = Constants.MOD_ID;
 
     private BoundCompass() {
@@ -73,9 +71,6 @@ public final class BoundCompass {
 
     public static void clear(ItemStack stack) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.remove(TAG));
-        if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).isEmpty()) {
-            stack.remove(DataComponents.CUSTOM_DATA);
-        }
         stack.remove(DataComponents.LODESTONE_TRACKER);
         if (hasOurName(stack)) {
             stack.remove(DataComponents.CUSTOM_NAME);

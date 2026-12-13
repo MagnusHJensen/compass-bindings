@@ -6,9 +6,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * What a compass is bound to. Pets and players are tracked by UUID, beds by their position.
- */
 public record Binding(Type type, @Nullable UUID entity, @Nullable GlobalPos bed) {
 
     public static Binding pet(UUID uuid) {

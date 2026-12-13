@@ -29,19 +29,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
-/**
- * All of the mod's behaviour. The loader entrypoints only forward events here, on the logical server.
- */
 public final class CompassBindings {
     private static int ticksUntilUpdate = 0;
 
     private CompassBindings() {
     }
 
-    /**
-     * @return true if the interaction was handled and vanilla should not run.
-     */
     public static boolean onUseEntity(ServerPlayer player, InteractionHand hand, Entity target) {
         ItemStack stack = player.getItemInHand(hand);
         if (!player.isShiftKeyDown() || !stack.is(Items.COMPASS) || player.isSpectator()) {
@@ -76,9 +71,6 @@ public final class CompassBindings {
         return false;
     }
 
-    /**
-     * @return true if the interaction was handled and vanilla should not run.
-     */
     public static boolean onUseBlock(ServerPlayer player, InteractionHand hand, BlockPos pos) {
         ItemStack stack = player.getItemInHand(hand);
         if (!stack.is(Items.COMPASS) || player.isSpectator()) {
@@ -116,7 +108,7 @@ public final class CompassBindings {
         }
     }
 
-    public static void updateCompasses(MinecraftServer server, ServerPlayer holder) {
+    private static void updateCompasses(MinecraftServer server, ServerPlayer holder) {
         forEachBoundCompass(holder, (stack, binding) -> {
             Optional<GlobalPos> current = BoundCompass.getTarget(stack);
             Optional<GlobalPos> next = locate(server, holder, binding, current);
@@ -143,9 +135,8 @@ public final class CompassBindings {
         }
     }
 
-    private static void bind(ServerPlayer player, InteractionHand hand, Binding binding, Component targetName, GlobalPos targetPos) {
+    private static void bind(ServerPlayer player, InteractionHand hand, Binding binding, Component name, GlobalPos targetPos) {
         ItemStack stack = player.getItemInHand(hand);
-        Component name = targetName.copy();
 
         if (binding.equals(BoundCompass.get(stack))) {
             BoundCompass.clear(stack);
@@ -179,7 +170,6 @@ public final class CompassBindings {
                 if (target == null || target.isSpectator()) {
                     yield current;
                 }
-                // Someone who left your team can no longer be followed.
                 yield canTrack(holder, target) ? Optional.of(positionOf(target)) : Optional.empty();
             }
             case BED -> {
@@ -221,7 +211,7 @@ public final class CompassBindings {
         return moved >= Math.max(2, distance / 16);
     }
 
-    private static void forEachBoundCompass(ServerPlayer player, BoundCompassConsumer consumer) {
+    private static void forEachBoundCompass(ServerPlayer player, BiConsumer<ItemStack, Binding> consumer) {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
@@ -264,10 +254,5 @@ public final class CompassBindings {
 
     private static MutableComponent message(String key, String fallback, Object... args) {
         return Component.translatableWithFallback("message." + Constants.MOD_ID + "." + key, fallback, args);
-    }
-
-    @FunctionalInterface
-    private interface BoundCompassConsumer {
-        void accept(ItemStack stack, Binding binding);
     }
 }
