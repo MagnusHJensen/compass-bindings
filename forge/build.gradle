@@ -58,6 +58,7 @@ modrinth {
     versionName = "${mod_name} (Forge) - v${version} - ${minecraft_version}"
     versionNumber = "${version}-${minecraft_version}-forge"
     versionType = "release"
+    environment = "server_only"
     uploadFile = reobfJar
     gameVersions = ["1.20.1"]
     loaders = ["forge"]
