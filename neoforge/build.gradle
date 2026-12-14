@@ -70,6 +70,7 @@ modrinth {
     versionName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
     versionNumber = "${version}-${minecraft_version}-neoforge"
     versionType = "release"
+    environment = "server_only"
     uploadFile = jar
     gameVersions = ["26.2"]
     loaders = ["neoforge"]
