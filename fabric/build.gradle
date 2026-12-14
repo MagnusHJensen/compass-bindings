@@ -60,7 +60,7 @@ modrinth {
     versionNumber = "${version}-${minecraft_version}-fabric"
     versionType = "release"
     uploadFile = jar
-    gameVersions = ["26.1.2"]
+    gameVersions = ["26.1", "26.1.1", "26.1.2"]
     loaders = ["fabric"]
     changelog = rootProject.file("CHANGELOG.md").text
     dependencies {
@@ -80,7 +80,7 @@ if (!curseforge_id.isBlank()) {
 
             changelog = rootProject.file("CHANGELOG.md").text
             changelogType = "markdown"
-            gameVersionStrings = ["26.1.2"] + ["Fabric", "Server", "Client"]
+            gameVersionStrings = ["26.1", "26.1.1", "26.1.2"] + ["Fabric", "Server", "Client"]
             mainArtifact(jar) {
                 it.displayName = "${mod_name} (Fabric) - v${version} - ${minecraft_version}"
 

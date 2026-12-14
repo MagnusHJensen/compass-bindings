@@ -71,7 +71,7 @@ modrinth {
     versionNumber = "${version}-${minecraft_version}-neoforge"
     versionType = "release"
     uploadFile = jar
-    gameVersions = ["26.1.2"]
+    gameVersions = ["26.1", "26.1.1", "26.1.2"]
     loaders = ["neoforge"]
     changelog = rootProject.file("CHANGELOG.md").text
 }
@@ -87,7 +87,7 @@ if (!curseforge_id.isBlank()) {
 
             changelog = rootProject.file("CHANGELOG.md").text
             changelogType = "markdown"
-            gameVersionStrings = ["26.1.2"] + ["NeoForge", "Server", "Client"]
+            gameVersionStrings = ["26.1", "26.1.1", "26.1.2"] + ["NeoForge", "Server", "Client"]
             mainArtifact(jar) {
                 it.displayName = "${mod_name} (NeoForge) - v${version} - ${minecraft_version}"
             }
